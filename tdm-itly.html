@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script>
+    L_NO_TOUCH = false;
+    L_DISABLE_3D = false;
+  </script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.6.0/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css"/>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.3/css/font-awesome.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.6.0/dist/leaflet.js"></script>
+  <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    #map_tdm_italy_001 {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 420px;
+      left: 0;
+      top: 0;
+    }
+    .leaflet-popup-content {
+      font-family: Arial, sans-serif;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="folium-map" id="map_tdm_italy_001"></div>
+
+  <script>
+    var map_tdm_italy_001 = L.map("map_tdm_italy_001", {
+      center: [43.2, 11.2],
+      crs: L.CRS.EPSG3857,
+      zoom: 6,
+      zoomControl: true,
+      preferCanvas: false
+    });
+
+    var tile_layer_tdm_italy = L.tileLayer(
+      "https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_all/{z}/{x}/{y}.png",
+      {
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="http://cartodb.com/attributions">CartoDB</a>',
+        detectRetina: false,
+        maxNativeZoom: 18,
+        maxZoom: 18,
+        minZoom: 0,
+        noWrap: false,
+        opacity: 1,
+        subdomains: 'abc',
+        tms: false
+      }
+    ).addTo(map_tdm_italy_001);
+
+    function tdmNavyIcon() {
+      return L.AwesomeMarkers.icon({
+        extraClasses: 'fa-rotate-0',
+        icon: 'info-sign',
+        iconColor: 'white',
+        markerColor: 'darkblue',
+        prefix: 'glyphicon'
+      });
+    }
+
+    var fg_tdm_italy = L.featureGroup({}).addTo(map_tdm_italy_001);
+
+    var stops = [
+      { day: 'Day 1', title: '로마', label: '로마', coord: [41.8003, 12.2389] },
+      { day: 'Day 2', title: '오르비에토', label: '오르비에토', coord: [42.7185, 12.1116] },
+      { day: 'Day 2', title: '치비타 디 바뇨레조', label: '치비타 디 바뇨레조', coord: [42.6273, 12.1017] },
+      { day: 'Day 2-3', title: '토스카나', label: '토스카나', coord: [43.1198, 12.3240] },
+      { day: 'Day 4', title: '시에나', label: '시에나', coord: [43.3188, 11.3308] },
+      { day: 'Day 4', title: '키안티', label: '키안티', coord: [43.4706, 11.2860] },
+      { day: 'Day 4-5', title: '피렌체', label: '피렌체', coord: [43.7696, 11.2558] },
+      { day: 'Day 6', title: '볼로냐', label: '볼로냐', coord: [44.4949, 11.3426] },
+      { day: 'Day 6-7', title: '밀라노', label: '밀라노', coord: [45.4668, 9.1905] },
+      { day: 'Day 8-9', title: '코모', label: '코모', coord: [45.8420, 9.0852] },
+      { day: 'Day 9', title: '밀라노 말펜사 공항', label: 'MXP', coord: [45.6306, 8.7281] }
+    ];
+
+    stops.forEach(function(stop) {
+      var marker = L.marker(stop.coord, {}).addTo(fg_tdm_italy);
+      marker.setIcon(tdmNavyIcon());
+
+      var popup = L.popup({ maxWidth: '100%' });
+      var html = $(
+        '<div style="width: 100%; height: 100%;">' +
+        '<b>' + stop.day + ' - ' + stop.title + '</b><br>' +
+        stop.label + '<br>' +
+        '<span style="font-size:12px;color:#666;">Tour di Medici Italy Itinerary</span>' +
+        '</div>'
+      )[0];
+      popup.setContent(html);
+      marker.bindPopup(popup);
+      marker.bindTooltip('<div>' + stop.day + ' - ' + stop.title + '</div>', { sticky: true });
+    });
+
+    var routeCoords = stops.map(function(stop) { return stop.coord; });
+
+    var polylineRoute = L.polyline(routeCoords, {
+      bubblingMouseEvents: true,
+      color: '#C6A545',
+      dashArray: null,
+      dashOffset: null,
+      fill: false,
+      fillColor: '#C6A545',
+      fillOpacity: 0.2,
+      fillRule: 'evenodd',
+      lineCap: 'round',
+      lineJoin: 'round',
+      noClip: false,
+      opacity: 0.9,
+      smoothFactor: 1.0,
+      stroke: true,
+      weight: 4
+    }).addTo(fg_tdm_italy);
+
+    polylineRoute.bindTooltip('<div>이동 경로: 로마 → 오르비에토 → 치비타 디 바뇨레조 → 토스카나 → 시에나 → 키안티 → 피렌체 → 볼로냐 → 밀라노 → 코모 → 밀라노 말펜사 공항</div>', { sticky: true });
+
+    map_tdm_italy_001.fitBounds(fg_tdm_italy.getBounds(), { padding: [30, 30] });
+  </script>
+</body>
+</html>
